@@ -1,0 +1,15 @@
+.git
+.claude
+var/cache
+var/log
+vendor
+node_modules
+public/assets
+public/uploads
+assets/vendor
+.env
+.env.local
+.env.*.local
+compose.production.yaml
+RPG Monsters
+RPG Monsters.zip

@@ -1,0 +1,174 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Monster Database API
+            version: '2.0.0'
+            description: >
+                REST API for managing RPG Maker MZ monsters, sprites, and a shared
+                sprite pool. Built for the rpg.actor game jam.
+        servers:
+            - url: /
+        components:
+            securitySchemes:
+                bearerAuth:
+                    type: http
+                    scheme: bearer
+                    description: >
+                        Required for write operations (POST/PUT/DELETE) when
+                        API_WRITE_TOKEN is set in .env. Omit for open-access
+                        self-hosted instances.
+            schemas:
+                CollectionSummary:
+                    type: object
+                    properties:
+                        id: { type: integer, example: 1 }
+                        name: { type: string, example: 'Lufia II' }
+                        copyright: { type: string, nullable: true, example: '© Natsume/Square Enix — personal and educational use only' }
+                        license: { type: string, nullable: true, example: 'personal/educational' }
+                        color: { type: string, nullable: true, example: '#8b5cf6' }
+                Collection:
+                    type: object
+                    properties:
+                        id: { type: integer }
+                        name: { type: string, example: 'Lufia II' }
+                        description: { type: string, nullable: true }
+                        copyright: { type: string, nullable: true }
+                        license: { type: string, nullable: true }
+                        color: { type: string, nullable: true, example: '#8b5cf6' }
+                        createdAt: { type: string, format: date-time }
+                CollectionInput:
+                    type: object
+                    required: [name]
+                    properties:
+                        name: { type: string, maxLength: 255 }
+                        description: { type: string, nullable: true }
+                        copyright: { type: string, maxLength: 500, nullable: true }
+                        license: { type: string, maxLength: 100, nullable: true }
+                        color: { type: string, maxLength: 7, nullable: true, example: '#8b5cf6' }
+                RmmzStats:
+                    type: object
+                    description: RPG Maker MZ stat block (all 18 fields)
+                    properties:
+                        level: { type: integer, example: 5 }
+                        class: { type: string, example: '' }
+                        xp: { type: integer, example: 200 }
+                        hp: { type: integer, example: 150 }
+                        maxHp: { type: integer, example: 150 }
+                        mp: { type: integer, example: 0 }
+                        maxMp: { type: integer, example: 0 }
+                        tp: { type: integer, example: 0 }
+                        maxTp: { type: integer, example: 100 }
+                        atk: { type: integer, example: 40 }
+                        def: { type: integer, example: 30 }
+                        mat: { type: integer, example: 0 }
+                        mdf: { type: integer, example: 0 }
+                        agi: { type: integer, example: 10 }
+                        luk: { type: integer, example: 5 }
+                        hit: { type: integer, minimum: 0, maximum: 100, example: 95 }
+                        eva: { type: integer, minimum: 0, maximum: 100, example: 5 }
+                        cri: { type: integer, minimum: 0, maximum: 100, example: 4 }
+                MonsterMeta:
+                    type: object
+                    properties:
+                        gold: { type: integer, example: 50 }
+                        itemsDropped: { type: array, items: { type: string } }
+                        location: { type: string, nullable: true, example: Cave }
+                        specialAttacks: { type: array, items: { type: string } }
+                AnimationEntry:
+                    type: object
+                    properties:
+                        row: { type: integer, minimum: 0, maximum: 15, example: 0 }
+                        frames: { type: integer, minimum: 1, maximum: 16, example: 3 }
+                        loop: { type: boolean, example: true }
+                        speed: { type: integer, minimum: 50, maximum: 2000, nullable: true, description: 'Per-animation speed override (ms)' }
+                SpriteMeta:
+                    type: object
+                    description: Sprite sheet layout (rpg.actor base format + animations extension)
+                    properties:
+                        frameWidth: { type: integer, minimum: 1, maximum: 4096, example: 48 }
+                        frameHeight: { type: integer, minimum: 1, maximum: 4096, example: 48 }
+                        columns: { type: integer, minimum: 1, maximum: 4096, example: 3 }
+                        rows: { type: integer, minimum: 1, maximum: 4096, example: 4 }
+                        animationSpeed: { type: integer, minimum: 50, maximum: 2000, example: 150 }
+                        animations:
+                            type: object
+                            additionalProperties: { $ref: '#/components/schemas/AnimationEntry' }
+                SpriteCredit:
+                    type: object
+                    properties:
+                        name: { type: string, example: PixelArtist42 }
+                        license: { type: string, example: cc0 }
+                MonsterSprites:
+                    type: object
+                    properties:
+                        battle: { type: string, nullable: true, example: '/api/monsters/1/sprite/battle' }
+                        dungeon: { type: string, nullable: true, example: '/api/monsters/1/sprite/dungeon' }
+                        sheet: { type: string, nullable: true, example: '/api/monsters/1/sprite/sheet' }
+                        meta: { $ref: '#/components/schemas/SpriteMeta', nullable: true }
+                        credits:
+                            type: object
+                            nullable: true
+                            additionalProperties: { $ref: '#/components/schemas/SpriteCredit' }
+                Monster:
+                    type: object
+                    required: [id, name, rmmz, meta, sprites, createdAt, updatedAt]
+                    properties:
+                        id: { type: integer, example: 1 }
+                        name: { type: string, example: 'Blue Jelly' }
+                        rmmz: { $ref: '#/components/schemas/RmmzStats' }
+                        meta: { $ref: '#/components/schemas/MonsterMeta' }
+                        sprites: { $ref: '#/components/schemas/MonsterSprites' }
+                        createdAt: { type: string, format: date-time }
+                        updatedAt: { type: string, format: date-time }
+                        collection: { $ref: '#/components/schemas/CollectionSummary', nullable: true }
+                MonsterInput:
+                    type: object
+                    required: [name]
+                    properties:
+                        name: { type: string, maxLength: 255, example: 'Blue Jelly' }
+                        rmmz: { $ref: '#/components/schemas/RmmzStats' }
+                        meta: { $ref: '#/components/schemas/MonsterMeta' }
+                        collection_id: { type: integer, nullable: true, description: 'Assign to a collection by ID. Pass null to unassign.' }
+                ValidationError:
+                    type: object
+                    properties:
+                        error: { type: string, example: 'Validation failed' }
+                        violations:
+                            type: array
+                            items:
+                                type: object
+                                properties:
+                                    field: { type: string, example: name }
+                                    message: { type: string, example: 'This value should not be blank.' }
+                SpritePoolItem:
+                    type: object
+                    properties:
+                        id: { type: integer, example: 1 }
+                        originalName: { type: string, example: hero_001.png }
+                        width: { type: integer, example: 48 }
+                        height: { type: integer, example: 48 }
+                        license: { type: string, enum: [cc0, 'cc-by-4.0'], example: cc0 }
+                        creditName: { type: string, nullable: true, example: PixelArtist42 }
+                        shared: { type: boolean, example: true }
+                        claimed: { type: boolean, example: false }
+                        expiresAt: { type: string, format: date-time, nullable: true }
+                        imageUrl: { type: string, example: '/api/sprite-pool/1/image' }
+                        createdAt: { type: string, format: date-time }
+
+    areas:
+        default:
+            path_patterns:
+                - ^/api/v2(?!/doc)
+            documentation:
+                info:
+                    title: Monster Database API
+                    version: '2.0.0'
+                    description: 'Current stable version.'
+        v1:
+            path_patterns:
+                - ^/api/v1(?!/doc)
+            documentation:
+                info:
+                    title: Monster Database API (v1 — deprecated)
+                    version: '1.0.0'
+                    description: 'Deprecated. Sunset 2026-11-01. Migrate to /api/v2.'

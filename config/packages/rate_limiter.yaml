@@ -1,0 +1,10 @@
+framework:
+    rate_limiter:
+        api_read:
+            policy: sliding_window
+            limit: 600
+            interval: '1 minute'
+        api_write:
+            policy: sliding_window
+            limit: 60
+            interval: '1 minute'

@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Monster Gallery - Monster Database{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <h1>Monster Gallery</h1>
+        <span class="total-count">{{ total }} monsters</span>
+    </div>
+
+    <form class="filter-bar" method="get" action="{{ path('monster_index') }}" data-turbo-frame="monster-list">
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by name..." autocomplete="off">
+        <input type="text" name="location" value="{{ location }}" placeholder="Filter by location...">
+        <select name="collection_id">
+            <option value="">All collections</option>
+            <option value="0" {{ collectionId == 0 and collectionId is not null ? 'selected' : '' }}>No collection (user-created)</option>
+            {% for col in collections %}
+                <option value="{{ col.id }}" {{ collectionId == col.id ? 'selected' : '' }}>{{ col.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        {% if search or location or collectionId is not null %}
+            <a href="{{ path('monster_index') }}" class="btn btn-sm btn-ghost">Clear</a>
+        {% endif %}
+    </form>
+
+    <turbo-frame id="monster-list">
+        <div class="monster-grid">
+            {% for monster in monsters %}
+                <a href="{{ path('monster_show', {id: monster.id}) }}" class="monster-card" data-turbo-frame="_top">
+                    {% if monster.spriteBattle %}
+                        <img src="{{ path('api_v2_monster_sprite', {id: monster.id, type: 'battle'}) }}" alt="{{ monster.name }}" class="sprite">
+                    {% else %}
+                        <div class="sprite-placeholder">?</div>
+                    {% endif %}
+                    <h3>{{ monster.name }}</h3>
+                    {% if monster.collection %}
+                        <span class="collection-badge" data-color="{{ monster.collection.color ?? '#8b5cf6' }}">{{ monster.collection.name }}</span>
+                    {% endif %}
+                    <div class="stat-pills">
+                        <span class="stat-pill">HP <b>{{ monster.maxHp }}</b></span>
+                        <span class="stat-pill">ATK <b>{{ monster.atk }}</b></span>
+                        <span class="stat-pill">DEF <b>{{ monster.def }}</b></span>
+                        <span class="stat-pill">XP <b>{{ monster.xp }}</b></span>
+                    </div>
+                </a>
+            {% else %}
+                <p class="empty-state">
+                    No monsters found. <a href="{{ path('monster_new') }}">Create one</a> or run the seed command.
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if total > limit %}
+            <div class="pagination">
+                {% if offset > 0 %}
+                    <a href="{{ path('monster_index', {search: search, location: location, collection_id: collectionId, limit: limit, offset: max(0, offset - limit)}) }}">Prev</a>
+                {% endif %}
+
+                {% set pages = ((total - 1) / limit)|round(0, 'floor') + 1 %}
+                {% set currentPage = (offset / limit)|round(0, 'floor') + 1 %}
+
+                {% for p in 1..pages %}
+                    {% if p == currentPage %}
+                        <span class="current">{{ p }}</span>
+                    {% elseif p <= 3 or p >= pages - 2 or (p >= currentPage - 1 and p <= currentPage + 1) %}
+                        <a href="{{ path('monster_index', {search: search, location: location, collection_id: collectionId, limit: limit, offset: (p - 1) * limit}) }}">{{ p }}</a>
+                    {% elseif p == 4 or p == pages - 3 %}
+                        <span class="info">...</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if offset + limit < total %}
+                    <a href="{{ path('monster_index', {search: search, location: location, collection_id: collectionId, limit: limit, offset: offset + limit}) }}">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </turbo-frame>
+{% endblock %}

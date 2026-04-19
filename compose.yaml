@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "mysql://${MARIADB_USER:-monster}:${MARIADB_PASSWORD:-monster}@database:3306/${MARIADB_DATABASE:-monster_database}?serverVersion=11.7.2-MariaDB&charset=utf8mb4"
+
+  database:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD:-root}"
+      MARIADB_DATABASE: "${MARIADB_DATABASE:-monster_database}"
+      MARIADB_USER: "${MARIADB_USER:-monster}"
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD:-monster}"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    ports:
+      - "13306:3306"
+    volumes:
+      - database_data:/var/lib/mysql
+
+volumes:
+  database_data:

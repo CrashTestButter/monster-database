@@ -1,0 +1,235 @@
+{% set hints = {
+    level: 'Early-game monsters: 1–10. Mid-game: 10–30. Late-game: 30–50. Final bosses: 50–99.',
+    className: 'Monster type or role, e.g. "Slime", "Dragon", "Undead Knight". Used for display, not gameplay.',
+    xp: 'Experience rewarded on defeat. Early: 5–50. Mid: 50–500. Late: 500–5000. Scale with difficulty.',
+    hp: 'Current HP. Usually equals Max HP for a fresh encounter.',
+    maxHp: 'Total hit points. Slimes: 20–100. Mid enemies: 200–2000. Bosses: 5000–50000. RPG Maker MZ caps at 999999.',
+    mp: 'Current MP. Set to 0 for physical-only monsters.',
+    maxMp: 'Mana pool. 0 for brutes, 50–200 for casters, 500+ for magic-heavy bosses.',
+    tp: 'Tactical points. Usually starts at 0 - builds during combat.',
+    maxTp: 'TP cap. Default 100 in RPG Maker MZ. Rarely changed.',
+    atk: 'Physical attack. Weak: 10–30. Average: 30–80. Strong: 80–200. Bosses: 150–500.',
+    def: 'Physical defense. Similar range to ATK. High DEF monsters feel "tanky" - hits barely scratch them.',
+    mat: 'Magic attack. Set to 0 for physical-only monsters. Casters use similar ranges as ATK.',
+    mdf: 'Magic defense. Usually slightly lower than DEF. Low MDF = vulnerable to spells.',
+    agi: 'Agility - determines turn order. Slow (turtle): 1–10. Average: 20–50. Fast (assassin): 50–100.',
+    luk: 'Luck - affects status effect success/resist. Low: 1–10. Average: 20–40. Lucky: 50–100.',
+    hit: 'Hit rate %. Most monsters: 90–95%. Inaccurate monsters: 70–85%. Snipers: 100%.',
+    eva: 'Evasion %. Most monsters: 0–5%. Agile/flying: 10–20%. Ghost-types: 20–30%.',
+    cri: 'Critical hit %. Standard: 3–5%. Aggressive: 10–15%. Berserker-types: 20%+.',
+    gold: 'Gold dropped on defeat. Early: 5–50. Mid: 50–500. Late: 500–5000. Bosses can drop thousands.',
+} %}
+
+<div class="form-grid">
+    <h3 class="form-section">General</h3>
+
+    <div class="form-group full-width">
+        {{ form_label(form.name) }}
+        {{ form_widget(form.name) }}
+        {{ form_errors(form.name) }}
+    </div>
+
+    <div class="form-group full-width">
+        {{ form_label(form.collection) }}
+        {{ form_widget(form.collection) }}
+        {{ form_errors(form.collection) }}
+    </div>
+
+    <h3 class="form-section">RMMZ Stats - Core</h3>
+
+    {% for field in ['level', 'className', 'xp'] %}
+        <div class="form-group">
+            <div class="label-row">
+                {{ form_label(form[field]) }}
+                {% if hints[field] is defined %}
+                    <span class="info-tip" tabindex="0">
+                        <span class="info-tip-icon">?</span>
+                        <span class="info-tip-text">{{ hints[field] }}</span>
+                    </span>
+                {% endif %}
+            </div>
+            {{ form_widget(form[field], field != 'className' ? {attr: {min: 0}} : {}) }}
+            {{ form_errors(form[field]) }}
+        </div>
+    {% endfor %}
+
+    <h3 class="form-section">RMMZ Stats - Vitals</h3>
+
+    {% for field in ['hp', 'maxHp', 'mp', 'maxMp', 'tp', 'maxTp'] %}
+        <div class="form-group">
+            <div class="label-row">
+                {{ form_label(form[field]) }}
+                {% if hints[field] is defined %}
+                    <span class="info-tip" tabindex="0">
+                        <span class="info-tip-icon">?</span>
+                        <span class="info-tip-text">{{ hints[field] }}</span>
+                    </span>
+                {% endif %}
+            </div>
+            {{ form_widget(form[field], {attr: {min: 0}}) }}
+            {{ form_errors(form[field]) }}
+        </div>
+    {% endfor %}
+
+    <h3 class="form-section">RMMZ Stats - Attributes</h3>
+
+    {% for field in ['atk', 'def', 'mat', 'mdf', 'agi', 'luk'] %}
+        <div class="form-group">
+            <div class="label-row">
+                {{ form_label(form[field]) }}
+                {% if hints[field] is defined %}
+                    <span class="info-tip" tabindex="0">
+                        <span class="info-tip-icon">?</span>
+                        <span class="info-tip-text">{{ hints[field] }}</span>
+                    </span>
+                {% endif %}
+            </div>
+            {{ form_widget(form[field], {attr: {min: 0}}) }}
+            {{ form_errors(form[field]) }}
+        </div>
+    {% endfor %}
+
+    <h3 class="form-section">RMMZ Stats - Rates</h3>
+
+    {% for field in ['hit', 'eva', 'cri'] %}
+        <div class="form-group">
+            <div class="label-row">
+                {{ form_label(form[field]) }}
+                {% if hints[field] is defined %}
+                    <span class="info-tip" tabindex="0">
+                        <span class="info-tip-icon">?</span>
+                        <span class="info-tip-text">{{ hints[field] }}</span>
+                    </span>
+                {% endif %}
+            </div>
+            {{ form_widget(form[field], {attr: {min: 0, max: 100}}) }}
+            {{ form_errors(form[field]) }}
+        </div>
+    {% endfor %}
+
+    <h3 class="form-section">Metadata</h3>
+
+    <div class="form-group">
+        <div class="label-row">
+            {{ form_label(form.gold) }}
+            {% if hints['gold'] is defined %}
+                <span class="info-tip" tabindex="0">
+                    <span class="info-tip-icon">?</span>
+                    <span class="info-tip-text">{{ hints['gold'] }}</span>
+                </span>
+            {% endif %}
+        </div>
+        {{ form_widget(form.gold, {attr: {min: 0}}) }}
+        {{ form_errors(form.gold) }}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.location) }}
+        {{ form_widget(form.location) }}
+        {{ form_errors(form.location) }}
+    </div>
+
+    <h3 class="form-section">Sprite Sheet (Animated)</h3>
+
+    <div class="form-group full-width">
+        {{ form_label(form.spriteSheetFile) }}
+        {{ form_widget(form.spriteSheetFile) }}
+        {{ form_errors(form.spriteSheetFile) }}
+        {% if form.vars.data and form.vars.data.spriteSheet and form.vars.data.spriteMeta %}
+            <div data-controller="sprite-preview"
+                 data-sprite-preview-src-value="{{ path('api_v2_monster_sprite', {id: form.vars.data.id, type: 'sheet'}) }}"
+                 data-sprite-preview-meta-value="{{ form.vars.data.spriteMeta|json_encode|e('html_attr') }}">
+                <canvas data-sprite-preview-target="canvas" class="sprite-canvas"></canvas>
+                <div data-sprite-preview-target="buttons" class="anim-buttons"></div>
+            </div>
+        {% elseif form.vars.data and form.vars.data.spriteSheet %}
+            <small>Current: {{ form.vars.data.spriteSheet }}</small>
+        {% endif %}
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.spriteFrameWidth) }}
+        {{ form_widget(form.spriteFrameWidth) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteFrameHeight) }}
+        {{ form_widget(form.spriteFrameHeight) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteColumns) }}
+        {{ form_widget(form.spriteColumns) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteRows) }}
+        {{ form_widget(form.spriteRows) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteAnimationSpeed) }}
+        {{ form_widget(form.spriteAnimationSpeed) }}
+        <small>50 – 2000 ms</small>
+    </div>
+
+    {% set rawAnims = form.vars.data and form.vars.data.spriteMeta and form.vars.data.spriteMeta.animations is defined and form.vars.data.spriteMeta.animations ? form.vars.data.spriteMeta.animations : null %}
+    <div class="form-group full-width"
+         data-controller="animation-editor"
+         data-animation-editor-animations-value="{{ rawAnims ? rawAnims|json_encode|e('html_attr') : '{}' }}">
+        <label>Animations</label>
+        <div data-animation-editor-target="list"></div>
+        <button type="button" class="btn btn-sm btn-primary" data-action="animation-editor#add">+ Add Animation</button>
+        <input type="hidden" data-animation-editor-target="output" name="sprite_animations">
+    </div>
+
+    <h3 class="form-section">Static Sprites</h3>
+
+    <div class="form-group"
+         data-controller="sprite-picker"
+         data-sprite-picker-sprite-type-value="battle">
+        {{ form_label(form.spriteBattleFile) }}
+        {{ form_widget(form.spriteBattleFile, {attr: {'data-sprite-picker-target': 'fileInput'}}) }}
+        {{ form_errors(form.spriteBattleFile) }}
+        <input type="hidden" name="pool_battle_id" data-sprite-picker-target="poolItemId">
+        {% if form.vars.data and form.vars.data.spriteBattle %}
+            <img src="{{ path('api_v2_monster_sprite', {id: form.vars.data.id, type: 'battle'}) }}" class="sprite-preview" alt="Current battle sprite"
+                 data-sprite-picker-target="preview">
+        {% else %}
+            <img class="sprite-preview hidden" data-sprite-picker-target="preview" alt="Selected pool sprite">
+        {% endif %}
+        <small data-sprite-picker-target="empty" class="hidden">No sprites in pool</small>
+        <div class="pool-pick-grid pool-pick-grid--inline" data-sprite-picker-target="grid"></div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.spriteBattleCreditName) }}
+        {{ form_widget(form.spriteBattleCreditName) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteBattleCreditLicense) }}
+        {{ form_widget(form.spriteBattleCreditLicense) }}
+    </div>
+
+    <div class="form-group"
+         data-controller="sprite-picker"
+         data-sprite-picker-sprite-type-value="dungeon">
+        {{ form_label(form.spriteDungeonFile) }}
+        {{ form_widget(form.spriteDungeonFile, {attr: {'data-sprite-picker-target': 'fileInput'}}) }}
+        {{ form_errors(form.spriteDungeonFile) }}
+        <input type="hidden" name="pool_dungeon_id" data-sprite-picker-target="poolItemId">
+        {% if form.vars.data and form.vars.data.spriteDungeon %}
+            <img src="{{ path('api_v2_monster_sprite', {id: form.vars.data.id, type: 'dungeon'}) }}" class="sprite-preview" alt="Current dungeon sprite"
+                 data-sprite-picker-target="preview">
+        {% else %}
+            <img class="sprite-preview hidden" data-sprite-picker-target="preview" alt="Selected pool sprite">
+        {% endif %}
+        <small data-sprite-picker-target="empty" class="hidden">No sprites in pool</small>
+        <div class="pool-pick-grid pool-pick-grid--inline" data-sprite-picker-target="grid"></div>
+    </div>
+
+    <div class="form-group">
+        {{ form_label(form.spriteDungeonCreditName) }}
+        {{ form_widget(form.spriteDungeonCreditName) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.spriteDungeonCreditLicense) }}
+        {{ form_widget(form.spriteDungeonCreditLicense) }}
+    </div>
+</div>

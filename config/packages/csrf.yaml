@@ -1,0 +1,19 @@
+framework:
+    form:
+        csrf_protection:
+            token_id: submit
+
+    csrf_protection:
+        stateless_token_ids:
+            - submit
+            - authenticate
+            - logout
+
+# Stateless CSRF uses __Host- prefixed cookies which require HTTPS.
+# Production deployments MUST terminate TLS before reaching the app -
+# otherwise the browser rejects the cookie and all form submissions fail.
+# Dev falls back to session-based CSRF so it works on plain HTTP.
+when@dev:
+    framework:
+        csrf_protection:
+            stateless_token_ids: []

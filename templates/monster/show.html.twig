@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ monster.name }} - Monster Database{% endblock %}
+
+{% block body %}
+    <h1>{{ monster.name }}</h1>
+
+    <div class="monster-detail">
+        <div class="monster-sprites">
+            {% if monster.spriteSheet and monster.spriteMeta %}
+                <div data-controller="sprite-preview"
+                     data-sprite-preview-src-value="{{ path('api_v2_monster_sprite', {id: monster.id, type: 'sheet'}) }}"
+                     data-sprite-preview-meta-value="{{ monster.spriteMeta|json_encode|e('html_attr') }}">
+                    <canvas data-sprite-preview-target="canvas" class="sprite-canvas"></canvas>
+                    <div data-sprite-preview-target="buttons" class="anim-buttons"></div>
+                    <div class="label">Sprite Sheet</div>
+                </div>
+            {% endif %}
+            {% if monster.spriteBattle %}
+                <div>
+                    <img src="{{ path('api_v2_monster_sprite', {id: monster.id, type: 'battle'}) }}" alt="{{ monster.name }} battle sprite">
+                    <div class="label">Battle</div>
+                </div>
+            {% endif %}
+            {% if monster.spriteDungeon %}
+                <div>
+                    <img src="{{ path('api_v2_monster_sprite', {id: monster.id, type: 'dungeon'}) }}" alt="{{ monster.name }} dungeon sprite">
+                    <div class="label">Dungeon</div>
+                </div>
+            {% endif %}
+            {% if not monster.spriteSheet and not monster.spriteBattle and not monster.spriteDungeon %}
+                <div class="sprite-placeholder sprite-placeholder--lg">?</div>
+            {% endif %}
+        </div>
+
+        <div>
+            <table class="stat-table">
+                <caption>RMMZ Stats</caption>
+                <tr><th>Level</th><td>{{ monster.level }}</td></tr>
+                {% if monster.className %}<tr><th>Class</th><td>{{ monster.className }}</td></tr>{% endif %}
+                <tr><th>XP</th><td>{{ monster.xp }}</td></tr>
+                <tr><th>HP</th><td>{{ monster.hp }} / {{ monster.maxHp }}</td></tr>
+                <tr><th>MP</th><td>{{ monster.mp }} / {{ monster.maxMp }}</td></tr>
+                <tr><th>TP</th><td>{{ monster.tp }} / {{ monster.maxTp }}</td></tr>
+                <tr><th>ATK</th><td>{{ monster.atk }}</td></tr>
+                <tr><th>DEF</th><td>{{ monster.def }}</td></tr>
+                <tr><th>MAT</th><td>{{ monster.mat }}</td></tr>
+                <tr><th>MDF</th><td>{{ monster.mdf }}</td></tr>
+                <tr><th>AGI</th><td>{{ monster.agi }}</td></tr>
+                <tr><th>LUK</th><td>{{ monster.luk }}</td></tr>
+                <tr><th>HIT</th><td>{{ monster.hit }}%</td></tr>
+                <tr><th>EVA</th><td>{{ monster.eva }}%</td></tr>
+                <tr><th>CRI</th><td>{{ monster.cri }}%</td></tr>
+            </table>
+
+            <table class="stat-table">
+                <caption>Metadata</caption>
+                {% if monster.collection %}
+                    <tr>
+                        <th>Collection</th>
+                        <td><span class="collection-badge" data-color="{{ monster.collection.color ?? '#8b5cf6' }}">{{ monster.collection.name }}</span></td>
+                    </tr>
+                    {% if monster.collection.copyright %}
+                        <tr><th>Copyright</th><td>{{ monster.collection.copyright }}</td></tr>
+                    {% endif %}
+                    {% if monster.collection.license %}
+                        <tr><th>License</th><td>{{ monster.collection.license }}</td></tr>
+                    {% endif %}
+                {% endif %}
+                <tr><th>Gold</th><td>{{ monster.gold }}</td></tr>
+                {% if monster.location %}<tr><th>Location</th><td>{{ monster.location }}</td></tr>{% endif %}
+                {% if monster.specialAttacks %}
+                    <tr><th>Special Attacks</th><td>{{ monster.specialAttacks|join(', ') }}</td></tr>
+                {% endif %}
+                {% if monster.itemsDropped %}
+                    <tr><th>Items Dropped</th><td>{{ monster.itemsDropped|join(', ') }}</td></tr>
+                {% endif %}
+            </table>
+
+            <div class="detail-actions">
+                <a href="{{ path('monster_edit', {id: monster.id}) }}" class="btn btn-primary">Edit</a>
+                <form action="{{ path('monster_delete', {id: monster.id}) }}" method="post" onsubmit="return confirm('Delete {{ monster.name }}?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ monster.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+                <a href="{{ path('monster_index') }}" class="btn btn-ghost">Back to Gallery</a>
+            </div>
+
+        </div>
+    </div>
+{% endblock %}

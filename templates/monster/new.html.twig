@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Monster - Monster Database{% endblock %}
+
+{% block body %}
+    <h1>Create Monster</h1>
+
+    {{ form_start(form, {attr: {enctype: 'multipart/form-data', 'data-turbo': 'false'}}) }}
+        {% if not form.vars.valid and form.vars.submitted %}
+            <div class="form-errors-banner">
+                {{ form_errors(form) }}
+                {% for child in form.children|filter(c => not c.vars.valid) %}
+                    <div>{{ child.vars.label ?? child.vars.name }}: {{ form_errors(child) }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% include 'monster/_form.html.twig' %}
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Monster</button>
+            <a href="{{ path('monster_index') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,52 @@
+# Production Docker Compose template.
+# Copy to `compose.production.yaml` and replace the placeholders below.
+# Assumes an external Traefik network named `traefik-public` with a
+# `letsencryptresolver` ACME resolver.
+
+services:
+  app:
+    image: monster-database-app:latest
+    volumes:
+      - uploads:/app/public/uploads
+    environment:
+      DATABASE_URL: "mysql://${MARIADB_USER}:${MARIADB_PASSWORD}@database:3306/${MARIADB_DATABASE}?serverVersion=11.7.2-MariaDB&charset=utf8mb4"
+      APP_ENV: prod
+      APP_DEBUG: "0"
+      APP_SECRET: "${APP_SECRET}"
+      API_WRITE_TOKEN: "${API_WRITE_TOKEN}"
+      CORS_ALLOW_ORIGIN: "${CORS_ALLOW_ORIGIN}"
+      TRUSTED_PROXIES: "${TRUSTED_PROXIES:-REMOTE_ADDR}"
+    deploy:
+      labels:
+        - "traefik.http.middlewares.monster-db-https-redirect.redirectscheme.scheme=https"
+        - "traefik.http.middlewares.monster-db-https-redirect.redirectscheme.permanent=true"
+        - "traefik.http.routers.monster-db-http.rule=Host(`${APP_HOST}`)"
+        - "traefik.http.routers.monster-db-http.entrypoints=http"
+        - "traefik.http.routers.monster-db-http.middlewares=monster-db-https-redirect"
+        - "traefik.http.routers.monster-db-https.rule=Host(`${APP_HOST}`)"
+        - "traefik.http.routers.monster-db-https.entrypoints=https"
+        - "traefik.http.routers.monster-db-https.tls=true"
+        - "traefik.http.routers.monster-db-https.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.monster-db-https.loadbalancer.server.port=8000"
+        - "traefik.http.services.monster-db-https.loadbalancer.server.scheme=http"
+    networks:
+      - "traefik-public"
+      - "default"
+
+  database:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
+      MARIADB_DATABASE: "${MARIADB_DATABASE}"
+      MARIADB_USER: "${MARIADB_USER}"
+      MARIADB_PASSWORD: "${MARIADB_PASSWORD}"
+    volumes:
+      - database_data:/var/lib/mysql
+
+volumes:
+  database_data:
+  uploads:
+
+networks:
+  traefik-public:
+    external: true

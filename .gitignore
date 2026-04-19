@@ -1,0 +1,27 @@
+###> symfony/framework-bundle ###
+/.env
+/.env.dev
+/.env.local
+/.env.local.php
+/.env.*.local
+/config/secrets/prod/prod.decrypt.private.php
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+###> uploads (runtime, user-generated) ###
+/public/uploads/sprites/
+/public/uploads/pool/
+/public/uploads/split/
+###< uploads ###
+
+###> local (not for version control) ###
+/compose.production.yaml
+###< local ###
+

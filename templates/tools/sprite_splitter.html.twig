@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sprite Map Splitter - Monster Database{% endblock %}
+
+{% block body %}
+    <h1>Sprite Map Splitter</h1>
+
+    <div data-controller="sprite-splitter">
+        <div class="form-grid">
+            <h3 class="form-section">Source Image</h3>
+
+            <div class="form-group full-width">
+                <label>Sprite Map</label>
+                <input type="file" accept="image/*"
+                       data-sprite-splitter-target="file"
+                       data-action="change->sprite-splitter#loadFile">
+            </div>
+
+            <h3 class="form-section">Grid Settings</h3>
+
+            <div class="form-group">
+                <label>Frame Width (px)</label>
+                <input type="number" min="16" max="4096" placeholder="auto"
+                       data-sprite-splitter-target="frameWidth"
+                       data-action="input->sprite-splitter#updateGrid">
+            </div>
+            <div class="form-group">
+                <label>Frame Height (px)</label>
+                <input type="number" min="16" max="4096" placeholder="auto"
+                       data-sprite-splitter-target="frameHeight"
+                       data-action="input->sprite-splitter#updateGrid">
+            </div>
+            <div class="form-group">
+                <label>Columns</label>
+                <input type="number" min="1" max="100" readonly
+                       data-sprite-splitter-target="columns">
+            </div>
+            <div class="form-group">
+                <label>Rows</label>
+                <input type="number" min="1" max="100" readonly
+                       data-sprite-splitter-target="rows">
+            </div>
+            <div class="form-group">
+                <label>Padding (px)</label>
+                <input type="number" min="0" max="100" value="0"
+                       data-sprite-splitter-target="padding"
+                       data-action="input->sprite-splitter#updateGrid">
+            </div>
+            <div class="form-group">
+                <label>Margin (px)</label>
+                <input type="number" min="0" max="100" value="0"
+                       data-sprite-splitter-target="margin"
+                       data-action="input->sprite-splitter#updateGrid">
+            </div>
+
+            <h3 class="form-section">Output</h3>
+
+            <div class="form-group">
+                <label>Filename Prefix</label>
+                <input type="text" value="sprite" placeholder="sprite"
+                       data-sprite-splitter-target="prefix">
+            </div>
+        </div>
+
+        <div class="splitter-preview-section">
+            <div class="splitter-toolbar">
+                <span data-sprite-splitter-target="info" class="splitter-info">Upload a sprite map to begin</span>
+                <div class="splitter-scales">
+                    <button class="btn btn-sm btn-ghost scale-btn" data-scale="1"
+                            data-action="sprite-splitter#setScale">1x</button>
+                    <button class="btn btn-sm btn-primary scale-btn" data-scale="2"
+                            data-action="sprite-splitter#setScale">2x</button>
+                    <button class="btn btn-sm btn-ghost scale-btn" data-scale="3"
+                            data-action="sprite-splitter#setScale">3x</button>
+                    <button class="btn btn-sm btn-ghost scale-btn" data-scale="4"
+                            data-action="sprite-splitter#setScale">4x</button>
+                </div>
+            </div>
+
+            <div class="splitter-canvas-wrap">
+                <canvas data-sprite-splitter-target="canvas"></canvas>
+            </div>
+
+            <h3 class="form-section">Extracted Frames</h3>
+            <div class="frame-grid" data-sprite-splitter-target="frames"></div>
+
+            <div class="form-actions hidden" data-sprite-splitter-target="actions">
+                <button type="button" class="btn btn-primary"
+                        data-action="sprite-splitter#downloadAll">Download All (.zip)</button>
+                <button type="button" class="btn btn-ghost"
+                        data-action="sprite-splitter#togglePoolPanel">Add to Sprite Pool</button>
+                <small>or click any frame above to download it individually</small>
+            </div>
+
+            <div class="pool-panel hidden" data-sprite-splitter-target="poolPanel">
+                <h3 class="form-section">Contribute to Sprite Pool</h3>
+                <p class="pool-desc">
+                    Share these sprites so others can use them when creating monsters.
+                    You must confirm you have the right to share them.
+                </p>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>License</label>
+                        <select data-sprite-splitter-target="poolLicense"
+                                data-action="change->sprite-splitter#toggleCreditField">
+                            <option value="cc0">CC0 (Public Domain)</option>
+                            <option value="cc-by-4.0">CC-BY 4.0 (Credit required)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" data-sprite-splitter-target="poolCreditRow">
+                        <label>Credit / Attribution</label>
+                        <input type="text" placeholder="Artist name, handle, or URL"
+                               data-sprite-splitter-target="poolCreditName">
+                        <small>Required for CC-BY 4.0, optional but appreciated for CC0</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Visibility</label>
+                        <select data-sprite-splitter-target="poolShared">
+                            <option value="private">Just for me (24 hours)</option>
+                            <option value="shared">Share with everyone</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label class="pool-confirm-label">
+                            <input type="checkbox" data-sprite-splitter-target="poolConfirm">
+                            I confirm these sprites are my own original work or are licensed under a Creative Commons
+                            license that permits redistribution. I understand that shared sprites will be available
+                            to all users under the selected license.
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary"
+                            data-action="sprite-splitter#contributeToPool">Upload to Pool</button>
+                </div>
+
+                <div data-sprite-splitter-target="poolStatus" class="pool-status"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
